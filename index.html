@@ -1,0 +1,3841 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BakeFlow — Sistema de Gestión para Panaderías La Espiga">
+  <title>BakeFlow — Sistema de Gestión</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+
+  <style>
+    /* ============================================
+       CSS CUSTOM PROPERTIES — Sistema de Diseño
+       ============================================ */
+    :root {
+      /* Paleta de colores */
+      --bg-base:          #FAF8F4;
+      --bg-surface:       #FFFFFF;
+      --bg-sidebar:       #1C1A17;
+      --bg-sidebar-hover: #2E2B26;
+      --accent-primary:   #C8860A;
+      --accent-hover:     #A36D08;
+      --text-primary:     #1C1A17;
+      --text-secondary:   #6B6560;
+      --text-on-dark:     #FAF8F4;
+      --border:           #E8E3DC;
+
+      /* Estados */
+      --status-ok:        #2E7D32;
+      --status-warning:   #E65100;
+      --status-danger:    #C62828;
+      --status-info:      #1565C0;
+      --status-neutral:   #616161;
+
+      /* Tipografía */
+      --font-display: 'DM Serif Display', Georgia, serif;
+      --font-ui: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+      /* Espaciados */
+      --space-xs: 4px;
+      --space-sm: 8px;
+      --space-md: 16px;
+      --space-lg: 24px;
+      --space-xl: 32px;
+      --space-2xl: 48px;
+
+      /* Radios */
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+
+      /* Sombras */
+      --shadow-sm: 0 1px 2px rgba(28, 26, 23, 0.05);
+      --shadow-md: 0 2px 8px rgba(28, 26, 23, 0.08);
+      --shadow-lg: 0 4px 16px rgba(28, 26, 23, 0.12);
+
+      /* Dimensiones */
+      --topbar-height: 64px;
+      --sidebar-width: 240px;
+    }
+
+    /* ============================================
+       RESET Y BASE
+       ============================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-ui);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-primary);
+      background-color: var(--bg-base);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ============================================
+       LAYOUT PRINCIPAL
+       ============================================ */
+    .app-container {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ============================================
+       TOPBAR
+       ============================================ */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--topbar-height);
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-lg);
+      z-index: 100;
+    }
+
+    .topbar__logo {
+      font-family: var(--font-display);
+      font-size: 24px;
+      color: var(--accent-primary);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .topbar__logo svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    .topbar__branch-selector {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .topbar__branch-selector label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .topbar__branch-selector select {
+      font-family: var(--font-ui);
+      font-size: 14px;
+      padding: var(--space-xs) var(--space-md);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      cursor: pointer;
+      min-width: 180px;
+    }
+
+    .topbar__branch-selector select:focus {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+
+    .topbar__user {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .topbar__user-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      text-align: right;
+    }
+
+    .topbar__user-role {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .topbar__avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: var(--accent-primary);
+      color: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    /* ============================================
+       SIDEBAR
+       ============================================ */
+    .sidebar {
+      position: fixed;
+      top: var(--topbar-height);
+      left: 0;
+      width: var(--sidebar-width);
+      height: calc(100vh - var(--topbar-height));
+      background-color: var(--bg-sidebar);
+      overflow-y: auto;
+      z-index: 99;
+    }
+
+    .sidebar__section {
+      padding: var(--space-md) 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebar__section-label {
+      padding: var(--space-xs) var(--space-lg);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: rgba(250, 248, 244, 0.5);
+      margin-bottom: var(--space-xs);
+    }
+
+    .sidebar__nav {
+      list-style: none;
+    }
+
+    .sidebar__item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-lg);
+      color: var(--text-on-dark);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-left-color 0.15s ease;
+      border-left: 3px solid transparent;
+    }
+
+    .sidebar__item:hover {
+      background-color: var(--bg-sidebar-hover);
+    }
+
+    .sidebar__item.active {
+      background-color: var(--bg-sidebar-hover);
+      border-left-color: var(--accent-primary);
+    }
+
+    .sidebar__item svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      opacity: 0.9;
+    }
+
+    .sidebar__footer {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: var(--space-md) var(--space-lg);
+      background-color: rgba(0, 0, 0, 0.2);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebar__user-info {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .sidebar__user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background-color: var(--accent-primary);
+      color: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .sidebar__user-details {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sidebar__user-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-on-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sidebar__user-role {
+      font-size: 11px;
+      color: rgba(250, 248, 244, 0.6);
+    }
+
+    /* ============================================
+       ÁREA DE CONTENIDO PRINCIPAL
+       ============================================ */
+    .main-content {
+      margin-left: var(--sidebar-width);
+      margin-top: var(--topbar-height);
+      height: calc(100vh - var(--topbar-height));
+      overflow-y: auto;
+      padding: var(--space-lg);
+      transition: opacity 0.15s ease;
+    }
+
+    .view {
+      display: none;
+      animation: fadeIn 0.15s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ============================================
+       COMPONENTES COMUNES
+       ============================================ */
+    .view-header {
+      margin-bottom: var(--space-lg);
+    }
+
+    .view-title {
+      font-family: var(--font-display);
+      font-size: 28px;
+      color: var(--text-primary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .view-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card__title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      color: var(--text-primary);
+      margin-bottom: var(--space-md);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-radius: var(--radius-sm);
+    }
+
+    .badge--pending { background-color: #FFECB3; color: #B7791F; }
+    .badge--preparation { background-color: #BBDEFB; color: #1565C0; }
+    .badge--transit { background-color: #FFE0B2; color: #E65100; }
+    .badge--delivered { background-color: #C8E6C9; color: #2E7D32; }
+    .badge--cancelled { background-color: #EEEEEE; color: #616161; }
+    .badge--danger { background-color: #FFCDD2; color: #C62828; }
+    .badge--warning { background-color: #FFE0B2; color: #E65100; }
+    .badge--info { background-color: #BBDEFB; color: #1565C0; }
+    .badge--ok { background-color: #C8E6C9; color: #2E7D32; }
+    .badge--neutral { background-color: #EEEEEE; color: #616161; }
+
+    /* Botones */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 500;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn--primary {
+      background-color: var(--accent-primary);
+      color: var(--bg-surface);
+    }
+
+    .btn--primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn--secondary {
+      background-color: transparent;
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn--secondary:hover {
+      background-color: var(--bg-base);
+    }
+
+    /* Tablas */
+    .table-container {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface);
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .table th,
+    .table td {
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table th {
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      background-color: var(--bg-base);
+    }
+
+    .table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .table tr:hover td {
+      background-color: var(--bg-base);
+    }
+
+    /* ============================================
+       RESPONSIVE
+       ============================================ */
+    @media (min-width: 768px) {
+      .view-title {
+        font-size: 32px;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .main-content {
+        padding: var(--space-xl) var(--space-2xl);
+      }
+    }
+
+    /* ============================================
+       DASHBOARD ESPECÍFICO
+       ============================================ */
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-xl);
+    }
+
+    .kpi-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.15s ease, transform 0.1s ease;
+    }
+
+    .kpi-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .kpi-card__label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: var(--space-xs);
+    }
+
+    .kpi-card__value {
+      font-family: var(--font-display);
+      font-size: 32px;
+      color: var(--text-primary);
+    }
+
+    .kpi-card__value--with-badge {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Dashboard Grid Layout */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-lg);
+    }
+
+    @media (min-width: 900px) {
+      .dashboard-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .dashboard-grid--full {
+        grid-column: 1 / -1;
+      }
+    }
+
+    /* Tabla de stock crítico */
+    .table--critical tr td:first-child {
+      border-left: 3px solid var(--status-danger);
+    }
+
+    /* Alertas list */
+    .alerts-list {
+      list-style: none;
+    }
+
+    .alerts-list__item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--space-sm);
+      background-color: var(--bg-surface);
+      transition: background-color 0.15s ease;
+    }
+
+    .alerts-list__item:hover {
+      background-color: var(--bg-base);
+    }
+
+    .alerts-list__icon {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .alerts-list__icon--danger {
+      background-color: rgba(198, 40, 40, 0.1);
+      color: var(--status-danger);
+    }
+
+    .alerts-list__icon--warning {
+      background-color: rgba(230, 81, 0, 0.1);
+      color: var(--status-warning);
+    }
+
+    .alerts-list__icon--info {
+      background-color: rgba(21, 101, 192, 0.1);
+      color: var(--status-info);
+    }
+
+    .alerts-list__content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .alerts-list__title {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .alerts-list__description {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .alerts-list__timestamp {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .alerts-list__item--revisada {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    /* Gráfico SVG */
+    .chart-container {
+      width: 100%;
+      height: 200px;
+      position: relative;
+    }
+
+    .chart-container svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: var(--space-lg);
+      justify-content: center;
+      margin-top: var(--space-md);
+    }
+
+    .chart-legend__item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .chart-legend__color {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+    }
+
+    /* ============================================
+       PEDIDOS INTERNOS
+       ============================================ */
+    .pedidos-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-lg);
+    }
+
+    .pedidos-header__title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      color: var(--text-primary);
+    }
+
+    .pedidos-header__count {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .filters-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+      padding: var(--space-md);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .filters-bar__group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .filters-bar__group label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .filters-bar select,
+    .filters-bar input {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      padding: var(--space-xs) var(--space-sm);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+    }
+
+    .filters-bar select:focus,
+    .filters-bar input:focus {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 1px;
+    }
+
+    .table__actions {
+      display: flex;
+      gap: var(--space-xs);
+    }
+
+    .table__actions button {
+      padding: 4px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: var(--text-secondary);
+      border-radius: var(--radius-sm);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .table__actions button:hover {
+      background-color: var(--bg-base);
+      color: var(--accent-primary);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(28, 26, 23, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background-color: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-lg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal__title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      color: var(--text-primary);
+    }
+
+    .modal__close {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: var(--text-secondary);
+      padding: var(--space-xs);
+      border-radius: var(--radius-sm);
+    }
+
+    .modal__close:hover {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+    }
+
+    .modal__body {
+      padding: var(--space-lg);
+    }
+
+    .modal__footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-md);
+      padding: var(--space-lg);
+      border-top: 1px solid var(--border);
+    }
+
+    .form-group {
+      margin-bottom: var(--space-md);
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 1px;
+    }
+
+    .products-table {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-top: var(--space-md);
+    }
+
+    .products-table th,
+    .products-table td {
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .products-table th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      background-color: var(--bg-base);
+    }
+
+    .products-table input[type="number"] {
+      width: 80px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 13px;
+    }
+
+    /* ============================================
+       INVENTARIO / STOCK
+       ============================================ */
+    .inventario-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-lg);
+    }
+
+    .inventario-header__title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      color: var(--text-primary);
+    }
+
+    .inventario-header__updated {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .summary-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: var(--space-md);
+      text-align: center;
+    }
+
+    .summary-card__label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .summary-card__value {
+      font-family: var(--font-display);
+      font-size: 28px;
+      color: var(--text-primary);
+    }
+
+    .inventory-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .inventory-controls input,
+    .inventory-controls select {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .stock-level-bar {
+      width: 100%;
+      height: 8px;
+      background-color: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .stock-level-bar__fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    .stock-level-bar__fill--ok {
+      background-color: var(--status-ok);
+    }
+
+    .stock-level-bar__fill--warning {
+      background-color: var(--status-warning);
+    }
+
+    .stock-level-bar__fill--danger {
+      background-color: var(--status-danger);
+    }
+
+    .stock-level-bar__fill--info {
+      background-color: var(--status-info);
+    }
+
+    /* ============================================
+       CHAT OPERATIVO
+       ============================================ */
+    .chat-container {
+      display: flex;
+      gap: var(--space-md);
+      height: calc(100vh - 200px);
+      min-height: 500px;
+    }
+
+    .chat-channels {
+      width: 280px;
+      flex-shrink: 0;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-channels__header {
+      padding: var(--space-md);
+      border-bottom: 1px solid var(--border);
+      background-color: var(--bg-base);
+    }
+
+    .chat-channels__title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      margin-bottom: var(--space-sm);
+    }
+
+    .chat-channels__list {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .chat-channels__group {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chat-channels__group-label {
+      padding: var(--space-sm) var(--space-md);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      background-color: var(--bg-base);
+    }
+
+    .chat-channel {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+      border-left: 3px solid transparent;
+    }
+
+    .chat-channel:hover {
+      background-color: var(--bg-base);
+    }
+
+    .chat-channel.active {
+      background-color: rgba(200, 134, 10, 0.1);
+      border-left-color: var(--accent-primary);
+    }
+
+    .chat-channel__name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chat-channel__badge {
+      background-color: var(--accent-primary);
+      color: var(--bg-surface);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 10px;
+    }
+
+    .chat-channel__last-message {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-messages {
+      flex: 1;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-messages__header {
+      padding: var(--space-md);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chat-messages__title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .chat-messages__participants {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .chat-messages__list {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .chat-message {
+      display: flex;
+      flex-direction: column;
+      max-width: 70%;
+    }
+
+    .chat-message--received {
+      align-self: flex-start;
+    }
+
+    .chat-message--sent {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .chat-message__sender {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    .chat-message__content {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .chat-message--received .chat-message__content {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-message--sent .chat-message__content {
+      background-color: rgba(200, 134, 10, 0.15);
+      color: var(--text-primary);
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-message__time {
+      font-size: 10px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .chat-context-card {
+      margin-top: var(--space-xs);
+      padding: var(--space-sm);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+    }
+
+    .chat-context-card__title {
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .chat-context-card__status {
+      font-weight: 500;
+    }
+
+    .chat-input {
+      padding: var(--space-md);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .chat-input input {
+      flex: 1;
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .chat-input input:focus {
+      border-color: var(--accent-primary);
+    }
+
+    .chat-input__actions {
+      display: flex;
+      gap: var(--space-xs);
+    }
+
+    .chat-input__actions button {
+      padding: var(--space-sm);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: var(--text-secondary);
+      border-radius: var(--radius-sm);
+      transition: color 0.15s ease;
+    }
+
+    .chat-input__actions button:hover {
+      color: var(--accent-primary);
+      background-color: var(--bg-base);
+    }
+
+    /* ============================================
+       LOGÍSTICA Y DISTRIBUCIÓN
+       ============================================ */
+    .logistica-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .logistica-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: var(--space-lg);
+      text-align: center;
+      transition: box-shadow 0.15s ease, transform 0.1s ease;
+    }
+
+    .logistica-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .logistica-card__label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .logistica-card__value {
+      font-family: var(--font-display);
+      font-size: 32px;
+      color: var(--text-primary);
+    }
+
+    .logistica-card__value--ok {
+      color: var(--status-ok);
+    }
+
+    .logistica-card__value--warning {
+      color: var(--status-warning);
+    }
+
+    .logistica-card__value--danger {
+      color: var(--status-danger);
+    }
+
+    /* Panel lateral slide-in */
+    .slide-panel-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(28, 26, 23, 0.5);
+      display: none;
+      z-index: 1001;
+    }
+
+    .slide-panel-overlay.active {
+      display: block;
+    }
+
+    .slide-panel {
+      position: fixed;
+      top: 0;
+      right: -500px;
+      width: 450px;
+      max-width: 100%;
+      height: 100vh;
+      background-color: var(--bg-surface);
+      box-shadow: var(--shadow-lg);
+      transition: right 0.3s ease;
+      z-index: 1002;
+      overflow-y: auto;
+    }
+
+    .slide-panel.active {
+      right: 0;
+    }
+
+    .slide-panel__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-lg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .slide-panel__title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      color: var(--text-primary);
+    }
+
+    .slide-panel__close {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: var(--text-secondary);
+      padding: var(--space-xs);
+    }
+
+    .slide-panel__close:hover {
+      color: var(--text-primary);
+    }
+
+    .slide-panel__body {
+      padding: var(--space-lg);
+    }
+
+    .slide-panel__footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-md);
+      padding: var(--space-lg);
+      border-top: 1px solid var(--border);
+    }
+
+    .recepcion-table {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin: var(--space-md) 0;
+    }
+
+    .recepcion-table th,
+    .recepcion-table td {
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .recepcion-table th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      background-color: var(--bg-base);
+    }
+
+    .recepcion-table input[type="number"] {
+      width: 80px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 13px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    /* ============================================
+       REPORTES Y ANÁLISIS
+       ============================================ */
+    .reportes-tabs {
+      display: flex;
+      gap: var(--space-xs);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: var(--space-lg);
+    }
+
+    .reportes-tab {
+      padding: var(--space-sm) var(--space-md);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .reportes-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .reportes-tab.active {
+      color: var(--accent-primary);
+      border-bottom-color: var(--accent-primary);
+    }
+
+    .reportes-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+      padding: var(--space-md);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .reportes-controls select {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+    }
+
+    .reportes-tab-content {
+      display: none;
+    }
+
+    .reportes-tab-content.active {
+      display: block;
+    }
+
+    .chart-container--large {
+      height: 300px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- ============================================
+         TOPBAR
+         ============================================ -->
+    <header class="topbar">
+      <div class="topbar__logo">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 13.87V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v9.87"/>
+          <path d="M12 2v20"/>
+          <path d="m8 6 8 0"/>
+          <path d="m8 10 8 0"/>
+          <path d="M4 14h16"/>
+          <path d="M4 18h16"/>
+          <path d="M4 22h16"/>
+        </svg>
+        BakeFlow
+      </div>
+
+      <div class="topbar__branch-selector">
+        <label for="branch-select">Sucursal activa:</label>
+        <select id="branch-select">
+          <option value="centro">Sucursal Centro</option>
+          <option value="palermo">Sucursal Palermo</option>
+          <option value="belgrano">Sucursal Belgrano</option>
+          <option value="villa-crespo">Sucursal Villa Crespo</option>
+        </select>
+      </div>
+
+      <div class="topbar__user">
+        <div>
+          <div class="topbar__user-name">Martín Oviedo</div>
+          <div class="topbar__user-role">Gerente General</div>
+        </div>
+        <div class="topbar__avatar">MO</div>
+      </div>
+    </header>
+
+    <!-- ============================================
+         SIDEBAR
+         ============================================ -->
+    <nav class="sidebar">
+      <!-- Grupo ERP -->
+      <div class="sidebar__section">
+        <div class="sidebar__section-label">ERP</div>
+        <ul class="sidebar__nav">
+          <li>
+            <a class="sidebar__item active" data-view="dashboard">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="7" height="9" x="3" y="3" rx="1"/>
+                <rect width="7" height="5" x="14" y="3" rx="1"/>
+                <rect width="7" height="9" x="14" y="12" rx="1"/>
+                <rect width="7" height="5" x="3" y="16" rx="1"/>
+              </svg>
+              Dashboard
+            </a>
+          </li>
+          <li>
+            <a class="sidebar__item" data-view="pedidos">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="14" x="2" y="5" rx="2"/>
+                <line x1="2" x2="22" y1="10" y2="10"/>
+                <line x1="7" x2="7" y1="15" y2="15"/>
+                <line x1="7" x2="7" y1="19" y2="19"/>
+                <line x1="11" x2="17" y1="15" y2="15"/>
+                <line x1="11" x2="17" y1="19" y2="19"/>
+              </svg>
+              Pedidos
+            </a>
+          </li>
+          <li>
+            <a class="sidebar__item" data-view="inventario">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m7.5 4.27 9 5.15"/>
+                <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+                <path d="m3.3 7 8.7 5 8.7-5"/>
+                <path d="M12 22V12"/>
+              </svg>
+              Inventario
+            </a>
+          </li>
+          <li>
+            <a class="sidebar__item" data-view="alertas">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+              </svg>
+              Alertas
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Grupo SOI -->
+      <div class="sidebar__section">
+        <div class="sidebar__section-label">SOI</div>
+        <ul class="sidebar__nav">
+          <li>
+            <a class="sidebar__item" data-view="produccion">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 13.87V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v9.87"/>
+                <path d="M12 2v20"/>
+                <path d="m8 6 8 0"/>
+                <path d="m8 10 8 0"/>
+                <path d="M4 14h16"/>
+                <path d="M4 18h16"/>
+                <path d="M4 22h16"/>
+              </svg>
+              Producción
+            </a>
+          </li>
+          <li>
+            <a class="sidebar__item" data-view="chat">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+              Chat
+            </a>
+          </li>
+          <li>
+            <a class="sidebar__item" data-view="logistica">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 17h4V5H2v12h3"/>
+                <path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5"/>
+                <path d="M14 17h1"/>
+                <circle cx="7.5" cy="17.5" r="2.5"/>
+                <circle cx="17.5" cy="17.5" r="2.5"/>
+              </svg>
+              Logística
+            </a>
+          </li>
+          <li>
+            <a class="sidebar__item" data-view="reportes">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" x2="12" y1="20" y2="10"/>
+                <line x1="18" x2="18" y1="20" y2="4"/>
+                <line x1="6" x2="6" y1="20" y2="16"/>
+              </svg>
+              Reportes
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Footer del Sidebar -->
+      <div class="sidebar__footer">
+        <div class="sidebar__user-info">
+          <div class="sidebar__user-avatar">MO</div>
+          <div class="sidebar__user-details">
+            <div class="sidebar__user-name">Martín Oviedo</div>
+            <div class="sidebar__user-role">Gerente General</div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ============================================
+         ÁREA DE CONTENIDO PRINCIPAL
+         ============================================ -->
+    <main class="main-content">
+
+      <!-- Vista 1: Dashboard -->
+      <section id="view-dashboard" class="view active">
+        <div class="view-header">
+          <h1 class="view-title">Dashboard Ejecutivo</h1>
+          <p class="view-subtitle">Resumen general de la cadena — La Espiga</p>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-card__label">Pedidos abiertos hoy</div>
+            <div class="kpi-card__value">7</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card__label">Alertas activas</div>
+            <div class="kpi-card__value kpi-card__value--with-badge">
+              3
+              <span class="badge badge--danger">CRÍTICAS</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card__label">Producción del día</div>
+            <div class="kpi-card__value">En curso</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card__label">Sucursales operativas</div>
+            <div class="kpi-card__value">4/4</div>
+          </div>
+        </div>
+
+        <!-- Sección de dos columnas: Stock crítico + Últimos pedidos -->
+        <div class="dashboard-grid">
+          <!-- Stock Crítico -->
+          <div class="card">
+            <h2 class="card__title">Stock Crítico</h2>
+            <div class="table-container">
+              <table class="table table--critical">
+                <thead>
+                  <tr>
+                    <th>Producto</th>
+                    <th>Sucursal</th>
+                    <th>Stock actual</th>
+                    <th>Mínimo</th>
+                    <th>Diferencia</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Medialunas de manteca</td>
+                    <td>Palermo</td>
+                    <td>12 un.</td>
+                    <td>50 un.</td>
+                    <td><span class="badge badge--danger">-38</span></td>
+                  </tr>
+                  <tr>
+                    <td>Pan francés</td>
+                    <td>Belgrano</td>
+                    <td>8 un.</td>
+                    <td>40 un.</td>
+                    <td><span class="badge badge--danger">-32</span></td>
+                  </tr>
+                  <tr>
+                    <td>Harina 0000</td>
+                    <td>Centro</td>
+                    <td>5 kg</td>
+                    <td>25 kg</td>
+                    <td><span class="badge badge--danger">-20</span></td>
+                  </tr>
+                  <tr>
+                    <td>Facturas surtidas</td>
+                    <td>Villa Crespo</td>
+                    <td>15 un.</td>
+                    <td>60 un.</td>
+                    <td><span class="badge badge--danger">-45</span></td>
+                  </tr>
+                  <tr>
+                    <td>Manteca</td>
+                    <td>Palermo</td>
+                    <td>2 kg</td>
+                    <td>10 kg</td>
+                    <td><span class="badge badge--danger">-8</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Últimos Pedidos -->
+          <div class="card">
+            <h2 class="card__title">Últimos Pedidos</h2>
+            <div class="table-container">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Origen</th>
+                    <th>Destino</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>#PED-0142</td>
+                    <td>Centro</td>
+                    <td>Palermo</td>
+                    <td><span class="badge badge--transit">EN TRÁNSITO</span></td>
+                  </tr>
+                  <tr>
+                    <td>#PED-0141</td>
+                    <td>Centro</td>
+                    <td>Belgrano</td>
+                    <td><span class="badge badge--preparation">EN PREPARACIÓN</span></td>
+                  </tr>
+                  <tr>
+                    <td>#PED-0140</td>
+                    <td>Centro</td>
+                    <td>Villa Crespo</td>
+                    <td><span class="badge badge--delivered">ENTREGADO</span></td>
+                  </tr>
+                  <tr>
+                    <td>#PED-0139</td>
+                    <td>Palermo</td>
+                    <td>Centro</td>
+                    <td><span class="badge badge--pending">PENDIENTE</span></td>
+                  </tr>
+                  <tr>
+                    <td>#PED-0138</td>
+                    <td>Centro</td>
+                    <td>Belgrano</td>
+                    <td><span class="badge badge--delivered">ENTREGADO</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Gráfico de Producción + Alertas -->
+          <div class="card">
+            <h2 class="card__title">Producción esta semana por sucursal</h2>
+            <div class="chart-container">
+              <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid meet">
+                <!-- Ejes -->
+                <line x1="40" y1="10" x2="40" y2="150" stroke="#E8E3DC" stroke-width="1"/>
+                <line x1="40" y1="150" x2="380" y2="150" stroke="#E8E3DC" stroke-width="1"/>
+
+                <!-- Barras - Centro (dorado) -->
+                <rect x="60" y="90" width="25" height="60" fill="#C8860A" rx="2"/>
+                <rect x="110" y="70" width="25" height="80" fill="#C8860A" rx="2"/>
+                <rect x="160" y="50" width="25" height="100" fill="#C8860A" rx="2"/>
+                <rect x="210" y="60" width="25" height="90" fill="#C8860A" rx="2"/>
+                <rect x="260" y="80" width="25" height="70" fill="#C8860A" rx="2"/>
+
+                <!-- Barras - Palermo (azul) -->
+                <rect x="90" y="110" width="25" height="40" fill="#1565C0" rx="2"/>
+                <rect x="140" y="100" width="25" height="50" fill="#1565C0" rx="2"/>
+                <rect x="190" y="80" width="25" height="70" fill="#1565C0" rx="2"/>
+                <rect x="240" y="90" width="25" height="60" fill="#1565C0" rx="2"/>
+                <rect x="290" y="105" width="25" height="45" fill="#1565C0" rx="2"/>
+
+                <!-- Labels eje X -->
+                <text x="85" y="165" font-size="10" fill="#6B6560" text-anchor="middle">Lun</text>
+                <text x="135" y="165" font-size="10" fill="#6B6560" text-anchor="middle">Mar</text>
+                <text x="185" y="165" font-size="10" fill="#6B6560" text-anchor="middle">Mié</text>
+                <text x="235" y="165" font-size="10" fill="#6B6560" text-anchor="middle">Jue</text>
+                <text x="285" y="165" font-size="10" fill="#6B6560" text-anchor="middle">Vie</text>
+
+                <!-- Líneas de grilla -->
+                <line x1="40" y1="120" x2="380" y2="120" stroke="#E8E3DC" stroke-width="0.5" stroke-dasharray="4"/>
+                <line x1="40" y1="90" x2="380" y2="90" stroke="#E8E3DC" stroke-width="0.5" stroke-dasharray="4"/>
+                <line x1="40" y1="60" x2="380" y2="60" stroke="#E8E3DC" stroke-width="0.5" stroke-dasharray="4"/>
+                <line x1="40" y1="30" x2="380" y2="30" stroke="#E8E3DC" stroke-width="0.5" stroke-dasharray="4"/>
+              </svg>
+            </div>
+            <div class="chart-legend">
+              <div class="chart-legend__item">
+                <div class="chart-legend__color" style="background-color: #C8860A;"></div>
+                <span>Centro</span>
+              </div>
+              <div class="chart-legend__item">
+                <div class="chart-legend__color" style="background-color: #1565C0;"></div>
+                <span>Palermo</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alertas Activas -->
+          <div class="card">
+            <h2 class="card__title">Alertas Activas</h2>
+            <ul class="alerts-list">
+              <li class="alerts-list__item">
+                <div class="alerts-list__icon alerts-list__icon--danger">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                    <line x1="12" x2="12" y1="9" y2="13"/>
+                    <line x1="12" x2="12.01" y1="17" y2="17"/>
+                  </svg>
+                </div>
+                <div class="alerts-list__content">
+                  <div class="alerts-list__title">Stock crítico de Harina 0000</div>
+                  <div class="alerts-list__description">Sucursal Centro — 5 kg restantes (mínimo: 25 kg)</div>
+                </div>
+                <div class="alerts-list__timestamp">Hace 12 min</div>
+              </li>
+              <li class="alerts-list__item">
+                <div class="alerts-list__icon alerts-list__icon--danger">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                    <line x1="12" x2="12" y1="9" y2="13"/>
+                    <line x1="12" x2="12.01" y1="17" y2="17"/>
+                  </svg>
+                </div>
+                <div class="alerts-list__content">
+                  <div class="alerts-list__title">Faltante de Medialunas</div>
+                  <div class="alerts-list__description">Sucursal Palermo — 38 un. por debajo del mínimo</div>
+                </div>
+                <div class="alerts-list__timestamp">Hace 25 min</div>
+              </li>
+              <li class="alerts-list__item">
+                <div class="alerts-list__icon alerts-list__icon--warning">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" x2="12" y1="8" y2="12"/>
+                    <line x1="12" x2="12.01" y1="16" y2="16"/>
+                  </svg>
+                </div>
+                <div class="alerts-list__content">
+                  <div class="alerts-list__title">Retraso en despacho</div>
+                  <div class="alerts-list__description">Envío #ENV-0089 — 15 min de demora</div>
+                </div>
+                <div class="alerts-list__timestamp">Hace 1 h</div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Vista 2: Pedidos -->
+      <section id="view-pedidos" class="view">
+        <div class="view-header">
+          <div class="pedidos-header">
+            <div>
+              <h1 class="view-title">Pedidos Internos</h1>
+              <p class="view-subtitle">Gestión de pedidos entre sucursales</p>
+            </div>
+            <div>
+              <span class="pedidos-header__count">12 pedidos activos</span>
+              <button class="btn btn--primary" id="btn-nuevo-pedido" style="margin-left: var(--space-md);">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" x2="12" y1="5" y2="19"/>
+                  <line x1="5" x2="19" y1="12" y2="12"/>
+                </svg>
+                Nuevo Pedido
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filtros -->
+        <div class="filters-bar">
+          <div class="filters-bar__group">
+            <label for="filtro-origen">Origen:</label>
+            <select id="filtro-origen">
+              <option value="">Todas</option>
+              <option value="centro">Centro</option>
+              <option value="palermo">Palermo</option>
+              <option value="belgrano">Belgrano</option>
+              <option value="villa-crespo">Villa Crespo</option>
+            </select>
+          </div>
+          <div class="filters-bar__group">
+            <label for="filtro-destino">Destino:</label>
+            <select id="filtro-destino">
+              <option value="">Todas</option>
+              <option value="centro">Centro</option>
+              <option value="palermo">Palermo</option>
+              <option value="belgrano">Belgrano</option>
+              <option value="villa-crespo">Villa Crespo</option>
+            </select>
+          </div>
+          <div class="filters-bar__group">
+            <label for="filtro-estado">Estado:</label>
+            <select id="filtro-estado">
+              <option value="">Todos</option>
+              <option value="pendiente">Pendiente</option>
+              <option value="preparacion">En Preparación</option>
+              <option value="transito">En Tránsito</option>
+              <option value="entregado">Entregado</option>
+              <option value="cancelado">Cancelado</option>
+            </select>
+          </div>
+          <div class="filters-bar__group">
+            <label for="filtro-fecha">Fecha:</label>
+            <input type="date" id="filtro-fecha">
+          </div>
+        </div>
+
+        <!-- Tabla de Pedidos -->
+        <div class="table-container">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Origen</th>
+                <th>Destino</th>
+                <th>Productos</th>
+                <th>Fecha solicitada</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>#PED-0142</td>
+                <td>Centro</td>
+                <td>Palermo</td>
+                <td>Medialunas, Facturas, Pan francés</td>
+                <td>28/04/2026</td>
+                <td><span class="badge badge--transit">EN TRÁNSITO</span></td>
+                <td>
+                  <div class="table__actions">
+                    <button title="Ver">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                    <button title="Editar">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>#PED-0141</td>
+                <td>Centro</td>
+                <td>Belgrano</td>
+                <td>Pan lactal, Chipá, Croissants</td>
+                <td>28/04/2026</td>
+                <td><span class="badge badge--preparation">EN PREPARACIÓN</span></td>
+                <td>
+                  <div class="table__actions">
+                    <button title="Ver">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                    <button title="Editar">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>#PED-0140</td>
+                <td>Centro</td>
+                <td>Villa Crespo</td>
+                <td>Medialunas, Pan de campo</td>
+                <td>27/04/2026</td>
+                <td><span class="badge badge--delivered">ENTREGADO</span></td>
+                <td>
+                  <div class="table__actions">
+                    <button title="Ver">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>#PED-0139</td>
+                <td>Palermo</td>
+                <td>Centro</td>
+                <td>Facturas surtidas, Huevos</td>
+                <td>27/04/2026</td>
+                <td><span class="badge badge--pending">PENDIENTE</span></td>
+                <td>
+                  <div class="table__actions">
+                    <button title="Ver">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                    <button title="Editar">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>#PED-0138</td>
+                <td>Centro</td>
+                <td>Belgrano</td>
+                <td>Pan francés, Manteca, Levadura</td>
+                <td>26/04/2026</td>
+                <td><span class="badge badge--delivered">ENTREGADO</span></td>
+                <td>
+                  <div class="table__actions">
+                    <button title="Ver">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>#PED-0137</td>
+                <td>Villa Crespo</td>
+                <td>Centro</td>
+                <td>Croissants, Pan lactal</td>
+                <td>26/04/2026</td>
+                <td><span class="badge badge--cancelled">CANCELADO</span></td>
+                <td>
+                  <div class="table__actions">
+                    <button title="Ver">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>#PED-0136</td>
+                <td>Centro</td>
+                <td>Palermo</td>
+                <td>Harina 0000, Azúcar, Sal</td>
+                <td>25/04/2026</td>
+                <td><span class="badge badge--delivered">ENTREGADO</span></td>
+                <td>
+                  <div class="table__actions">
+                    <button title="Ver">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>#PED-0135</td>
+                <td>Belgrano</td>
+                <td>Centro</td>
+                <td>Chipá, Medialunas de manteca</td>
+                <td>25/04/2026</td>
+                <td><span class="badge badge--delivered">ENTREGADO</span></td>
+                <td>
+                  <div class="table__actions">
+                    <button title="Ver">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Modal Nuevo Pedido -->
+      <div class="modal-overlay" id="modal-nuevo-pedido">
+        <div class="modal">
+          <div class="modal__header">
+            <h2 class="modal__title">Nuevo Pedido Interno</h2>
+            <button class="modal__close" id="modal-close">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="modal__body">
+            <div class="form-group">
+              <label for="pedido-destino">Sucursal destino</label>
+              <select id="pedido-destino">
+                <option value="">Seleccionar sucursal...</option>
+                <option value="centro">Centro</option>
+                <option value="palermo">Palermo</option>
+                <option value="belgrano">Belgrano</option>
+                <option value="villa-crespo">Villa Crespo</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Productos a solicitar</label>
+              <table class="products-table">
+                <thead>
+                  <tr>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Unidad</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Medialunas de manteca</td>
+                    <td><input type="number" value="50" min="1"></td>
+                    <td>un.</td>
+                  </tr>
+                  <tr>
+                    <td>Facturas surtidas</td>
+                    <td><input type="number" value="30" min="1"></td>
+                    <td>un.</td>
+                  </tr>
+                  <tr>
+                    <td>Pan francés</td>
+                    <td><input type="number" value="40" min="1"></td>
+                    <td>un.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="form-group">
+              <label for="pedido-fecha">Fecha esperada de entrega</label>
+              <input type="date" id="pedido-fecha">
+            </div>
+            <div class="form-group">
+              <label for="pedido-observaciones">Observaciones</label>
+              <textarea id="pedido-observaciones" rows="3" placeholder="Agregar notas adicionales..."></textarea>
+            </div>
+          </div>
+          <div class="modal__footer">
+            <button class="btn btn--secondary" id="modal-cancelar">Cancelar</button>
+            <button class="btn btn--primary">Crear pedido</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vista 3: Inventario -->
+      <section id="view-inventario" class="view">
+        <div class="view-header">
+          <div class="inventario-header">
+            <div>
+              <h1 class="view-title">Inventario / Stock</h1>
+              <p class="view-subtitle">Control de productos y mercaderías</p>
+            </div>
+            <div style="text-align: right;">
+              <div class="inventario-header__updated">Última actualización: 29/04/2026 08:15</div>
+              <button class="btn btn--primary" style="margin-top: var(--space-xs);">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                  <path d="M3 3v5h5"/>
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                  <path d="M16 21h5v-5"/>
+                </svg>
+                Actualizar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjetas resumen -->
+        <div class="summary-cards">
+          <div class="summary-card">
+            <div class="summary-card__label">Total productos</div>
+            <div class="summary-card__value">48</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-card__label">En stock crítico</div>
+            <div class="summary-card__value" style="color: var(--status-danger);">6</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-card__label">En sobrestock</div>
+            <div class="summary-card__value" style="color: var(--status-info);">4</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-card__label">Promedio de cobertura</div>
+            <div class="summary-card__value">12 días</div>
+          </div>
+        </div>
+
+        <!-- Controles -->
+        <div class="inventory-controls">
+          <div style="flex: 1; min-width: 200px;">
+            <input type="text" placeholder="Buscar producto..." style="width: 100%;">
+          </div>
+          <select>
+            <option value="">Todas las sucursales</option>
+            <option value="centro">Centro</option>
+            <option value="palermo">Palermo</option>
+            <option value="belgrano">Belgrano</option>
+            <option value="villa-crespo">Villa Crespo</option>
+          </select>
+          <select>
+            <option value="">Todos los estados</option>
+            <option value="ok">OK</option>
+            <option value="warning">Bajo</option>
+            <option value="danger">Crítico</option>
+            <option value="info">Sobrestock</option>
+          </select>
+        </div>
+
+        <!-- Tabla de Inventario -->
+        <div class="table-container">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Sucursal</th>
+                <th>Stock actual</th>
+                <th>Unidad</th>
+                <th>Mínimo</th>
+                <th>Máximo</th>
+                <th>Nivel</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Medialunas de manteca</td>
+                <td>Centro</td>
+                <td>180 un.</td>
+                <td>un.</td>
+                <td>100 un.</td>
+                <td>300 un.</td>
+                <td>
+                  <div class="stock-level-bar">
+                    <div class="stock-level-bar__fill stock-level-bar__fill--ok" style="width: 60%;"></div>
+                  </div>
+                </td>
+                <td><span class="badge badge--ok">OK</span></td>
+              </tr>
+              <tr>
+                <td>Pan francés</td>
+                <td>Palermo</td>
+                <td>25 un.</td>
+                <td>un.</td>
+                <td>40 un.</td>
+                <td>120 un.</td>
+                <td>
+                  <div class="stock-level-bar">
+                    <div class="stock-level-bar__fill stock-level-bar__fill--warning" style="width: 21%;"></div>
+                  </div>
+                </td>
+                <td><span class="badge badge--warning">BAJO</span></td>
+              </tr>
+              <tr>
+                <td>Facturas surtidas</td>
+                <td>Belgrano</td>
+                <td>15 un.</td>
+                <td>un.</td>
+                <td>50 un.</td>
+                <td>150 un.</td>
+                <td>
+                  <div class="stock-level-bar">
+                    <div class="stock-level-bar__fill stock-level-bar__fill--danger" style="width: 10%;"></div>
+                  </div>
+                </td>
+                <td><span class="badge badge--danger">CRÍTICO</span></td>
+              </tr>
+              <tr>
+                <td>Pan lactal (x molde)</td>
+                <td>Villa Crespo</td>
+                <td>45 un.</td>
+                <td>un.</td>
+                <td>30 un.</td>
+                <td>80 un.</td>
+                <td>
+                  <div class="stock-level-bar">
+                    <div class="stock-level-bar__fill stock-level-bar__fill--ok" style="width: 56%;"></div>
+                  </div>
+                </td>
+                <td><span class="badge badge--ok">OK</span></td>
+              </tr>
+              <tr>
+                <td>Croissants</td>
+                <td>Centro</td>
+                <td>220 un.</td>
+                <td>un.</td>
+                <td>100 un.</td>
+                <td>200 un.</td>
+                <td>
+                  <div class="stock-level-bar">
+                    <div class="stock-level-bar__fill stock-level-bar__fill--info" style="width: 110%;"></div>
+                  </div>
+                </td>
+                <td><span class="badge badge--info">SOBRESTOCK</span></td>
+              </tr>
+              <tr>
+                <td>Chipá</td>
+                <td>Palermo</td>
+                <td>35 un.</td>
+                <td>un.</td>
+                <td>40 un.</td>
+                <td>100 un.</td>
+                <td>
+                  <div class="stock-level-bar">
+                    <div class="stock-level-bar__fill stock-level-bar__fill--warning" style="width: 35%;"></div>
+                  </div>
+                </td>
+                <td><span class="badge badge--warning">BAJO</span></td>
+              </tr>
+              <tr>
+                <td>Pan de campo</td>
+                <td>Belgrano</td>
+                <td>12 un.</td>
+                <td>un.</td>
+                <td>20 un.</td>
+                <td>60 un.</td>
+                <td>
+                  <div class="stock-level-bar">
+                    <div class="stock-level-bar__fill stock-level-bar__fill--danger" style="width: 20%;"></div>
+                  </div>
+                </td>
+                <td><span class="badge badge--danger">CRÍTICO</span></td>
+              </tr>
+              <tr>
+                <td>Harina 000</td>
+                <td>Centro</td>
+                <td>150 kg</td>
+                <td>kg</td>
+                <td>50 kg</td>
+                <td>200 kg</td>
+                <td>
+                  <div class="stock-level-bar">
+                    <div class="stock-level-bar__fill stock-level-bar__fill--ok" style="width: 75%;"></div>
+                  </div>
+                </td>
+                <td><span class="badge badge--ok">OK</span></td>
+              </tr>
+              <tr>
+                <td>Harina 0000</td>
+                <td>Centro</td>
+                <td>180 kg</td>
+                <td>kg</td>
+                <td>50 kg</td>
+                <td>200 kg</td>
+                <td>
+                  <div class="stock-level-bar">
+                    <div class="stock-level-bar__fill stock-level-bar__fill--ok" style="width: 90%;"></div>
+                  </div>
+                </td>
+                <td><span class="badge badge--ok">OK</span></td>
+              </tr>
+              <tr>
+                <td>Manteca</td>
+                <td>Centro</td>
+                <td>8 kg</td>
+                <td>kg</td>
+                <td>10 kg</td>
+                <td>30 kg</td>
+                <td>
+                  <div class="stock-level-bar">
+                    <div class="stock-level-bar__fill stock-level-bar__fill--warning" style="width: 27%;"></div>
+                  </div>
+                </td>
+                <td><span class="badge badge--warning">BAJO</span></td>
+              </tr>
+              <tr>
+                <td>Levadura</td>
+                <td>Centro</td>
+                <td>5 kg</td>
+                <td>kg</td>
+                <td>8 kg</td>
+                <td>25 kg</td>
+                <td>
+                  <div class="stock-level-bar">
+                    <div class="stock-level-bar__fill stock-level-bar__fill--danger" style="width: 20%;"></div>
+                  </div>
+                </td>
+                <td><span class="badge badge--danger">CRÍTICO</span></td>
+              </tr>
+              <tr>
+                <td>Azúcar</td>
+                <td>Centro</td>
+                <td>45 kg</td>
+                <td>kg</td>
+                <td>20 kg</td>
+                <td>50 kg</td>
+                <td>
+                  <div class="stock-level-bar">
+                    <div class="stock-level-bar__fill stock-level-bar__fill--info" style="width: 90%;"></div>
+                  </div>
+                </td>
+                <td><span class="badge badge--info">SOBRESTOCK</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Vista 4: Alertas -->
+      <section id="view-alertas" class="view">
+        <div class="view-header">
+          <div class="pedidos-header">
+            <div>
+              <h1 class="view-title">Alertas Operativas</h1>
+              <p class="view-subtitle">Notificaciones y avisos del sistema</p>
+            </div>
+            <div style="display: flex; gap: var(--space-md);">
+              <div style="text-align: center;">
+                <div style="font-size: 24px; font-family: var(--font-display); color: var(--status-danger);">3</div>
+                <div style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase;">Críticas</div>
+              </div>
+              <div style="text-align: center;">
+                <div style="font-size: 24px; font-family: var(--font-display); color: var(--status-warning);">5</div>
+                <div style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase;">Advertencias</div>
+              </div>
+              <div style="text-align: center;">
+                <div style="font-size: 24px; font-family: var(--font-display); color: var(--status-info);">4</div>
+                <div style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase;">Informativas</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filtros -->
+        <div class="filters-bar">
+          <div class="filters-bar__group">
+            <label for="filtro-tipo-alerta">Tipo:</label>
+            <select id="filtro-tipo-alerta">
+              <option value="">Todos</option>
+              <option value="faltante">Faltante</option>
+              <option value="sobrestock">Sobrestock</option>
+              <option value="retraso">Retraso</option>
+            </select>
+          </div>
+          <div class="filters-bar__group">
+            <label for="filtro-sucursal-alerta">Sucursal:</label>
+            <select id="filtro-sucursal-alerta">
+              <option value="">Todas</option>
+              <option value="centro">Centro</option>
+              <option value="palermo">Palermo</option>
+              <option value="belgrano">Belgrano</option>
+              <option value="villa-crespo">Villa Crespo</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Lista de Alertas -->
+        <ul class="alerts-list">
+          <!-- Alerta Crítica 1 -->
+          <li class="alerts-list__item" style="border-left: 4px solid var(--status-danger);">
+            <div class="alerts-list__icon alerts-list__icon--danger">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                <line x1="12" x2="12" y1="9" y2="13"/>
+                <line x1="12" x2="12.01" y1="17" y2="17"/>
+              </svg>
+            </div>
+            <div class="alerts-list__content">
+              <div class="alerts-list__title">Stock crítico de Medialunas de manteca</div>
+              <div class="alerts-list__description">Palermo: solo 12 unidades restantes (mínimo: 50 un.)</div>
+              <div class="alerts-list__timestamp">29/04/2026 07:45</div>
+            </div>
+            <button class="btn btn--secondary btn-revisada">Marcar como revisada</button>
+          </li>
+
+          <!-- Alerta Crítica 2 -->
+          <li class="alerts-list__item" style="border-left: 4px solid var(--status-danger);">
+            <div class="alerts-list__icon alerts-list__icon--danger">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                <line x1="12" x2="12" y1="9" y2="13"/>
+                <line x1="12" x2="12.01" y1="17" y2="17"/>
+              </svg>
+            </div>
+            <div class="alerts-list__content">
+              <div class="alerts-list__title">Rotura de stock: Pan francés</div>
+              <div class="alerts-list__description">Belgrano: sin stock desde las 06:30. Producción en camino.</div>
+              <div class="alerts-list__timestamp">29/04/2026 06:30</div>
+            </div>
+            <button class="btn btn--secondary btn-revisada">Marcar como revisada</button>
+          </li>
+
+          <!-- Alerta Crítica 3 -->
+          <li class="alerts-list__item" style="border-left: 4px solid var(--status-danger);">
+            <div class="alerts-list__icon alerts-list__icon--danger">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                <line x1="12" x2="12" y1="9" y2="13"/>
+                <line x1="12" x2="12.01" y1="17" y2="17"/>
+              </svg>
+            </div>
+            <div class="alerts-list__content">
+              <div class="alerts-list__title">Insumo crítico: Levadura</div>
+              <div class="alerts-list__description">Centro: 5 kg restantes (mínimo: 8 kg). Requerir compra urgente.</div>
+              <div class="alerts-list__timestamp">29/04/2026 08:00</div>
+            </div>
+            <button class="btn btn--secondary btn-revisada">Marcar como revisada</button>
+          </li>
+
+          <!-- Alerta Advertencia 1 -->
+          <li class="alerts-list__item" style="border-left: 4px solid var(--status-warning);">
+            <div class="alerts-list__icon alerts-list__icon--warning">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" x2="12" y1="9" y2="13"/>
+                <line x1="12" x2="12.01" y1="17" y2="17"/>
+              </svg>
+            </div>
+            <div class="alerts-list__content">
+              <div class="alerts-list__title">Stock bajo: Chipá</div>
+              <div class="alerts-list__description">Palermo: 35 unidades (mínimo: 40 un.)</div>
+              <div class="alerts-list__timestamp">29/04/2026 08:30</div>
+            </div>
+            <button class="btn btn--secondary btn-revisada">Marcar como revisada</button>
+          </li>
+
+          <!-- Alerta Advertencia 2 -->
+          <li class="alerts-list__item" style="border-left: 4px solid var(--status-warning);">
+            <div class="alerts-list__icon alerts-list__icon--warning">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" x2="12" y1="9" y2="13"/>
+                <line x1="12" x2="12.01" y1="17" y2="17"/>
+              </svg>
+            </div>
+            <div class="alerts-list__content">
+              <div class="alerts-list__title">Manteca por agotarse</div>
+              <div class="alerts-list__description">Centro: 8 kg disponibles (mínimo: 10 kg)</div>
+              <div class="alerts-list__timestamp">29/04/2026 07:15</div>
+            </div>
+            <button class="btn btn--secondary btn-revisada">Marcar como revisada</button>
+          </li>
+
+          <!-- Alerta Advertencia 3 -->
+          <li class="alerts-list__item" style="border-left: 4px solid var(--status-warning);">
+            <div class="alerts-list__icon alerts-list__icon--warning">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" x2="12" y1="9" y2="13"/>
+                <line x1="12" x2="12.01" y1="17" y2="17"/>
+              </svg>
+            </div>
+            <div class="alerts-list__content">
+              <div class="alerts-list__title">Retraso en entrega de proveedor</div>
+              <div class="alerts-list__description">Harina 0000: entrega prevista 10:00, demora estimada 45 min</div>
+              <div class="alerts-list__timestamp">29/04/2026 09:45</div>
+            </div>
+            <button class="btn btn--secondary btn-revisada">Marcar como revisada</button>
+          </li>
+
+          <!-- Alerta Advertencia 4 -->
+          <li class="alerts-list__item" style="border-left: 4px solid var(--status-warning);">
+            <div class="alerts-list__icon alerts-list__icon--warning">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" x2="12" y1="9" y2="13"/>
+                <line x1="12" x2="12.01" y1="17" y2="17"/>
+              </svg>
+            </div>
+            <div class="alerts-list__content">
+              <div class="alerts-list__title">Pedido #PED-0139 pendiente de aprobación</div>
+              <div class="alerts-list__description">Palermo → Centro: Facturas surtidas, Huevos. Solicitado hace 2 horas.</div>
+              <div class="alerts-list__timestamp">29/04/2026 07:00</div>
+            </div>
+            <button class="btn btn--secondary btn-revisada">Marcar como revisada</button>
+          </li>
+
+          <!-- Alerta Advertencia 5 -->
+          <li class="alerts-list__item" style="border-left: 4px solid var(--status-warning);">
+            <div class="alerts-list__icon alerts-list__icon--warning">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" x2="12" y1="9" y2="13"/>
+                <line x1="12" x2="12.01" y1="17" y2="17"/>
+              </svg>
+            </div>
+            <div class="alerts-list__content">
+              <div class="alerts-list__title">Temperatura de cámara superior a lo normal</div>
+              <div class="alerts-list__description">Centro: 8.5°C (límite: 6°C). Verificar equipo.</div>
+              <div class="alerts-list__timestamp">29/04/2026 05:30</div>
+            </div>
+            <button class="btn btn--secondary btn-revisada">Marcar como revisada</button>
+          </li>
+
+          <!-- Alerta Informativa 1 -->
+          <li class="alerts-list__item" style="border-left: 4px solid var(--status-info);">
+            <div class="alerts-list__icon alerts-list__icon--info">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" x2="12" y1="16" y2="12"/>
+                <line x1="12" x2="12.01" y1="8" y2="8"/>
+              </svg>
+            </div>
+            <div class="alerts-list__content">
+              <div class="alerts-list__title">Sobrestock: Croissants</div>
+              <div class="alerts-list__description">Centro: 220 unidades (máximo: 200 un.). Considerar redistribución.</div>
+              <div class="alerts-list__timestamp">29/04/2026 08:45</div>
+            </div>
+            <button class="btn btn--secondary btn-revisada">Marcar como revisada</button>
+          </li>
+
+          <!-- Alerta Informativa 2 -->
+          <li class="alerts-list__item" style="border-left: 4px solid var(--status-info);">
+            <div class="alerts-list__icon alerts-list__icon--info">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" x2="12" y1="16" y2="12"/>
+                <line x1="12" x2="12.01" y1="8" y2="8"/>
+              </svg>
+            </div>
+            <div class="alerts-list__content">
+              <div class="alerts-list__title">Recepción completada: Envío #ENV-0089</div>
+              <div class="alerts-list__description">Belgrano confirmó recepción sin novedades. 29/04/2026 09:15</div>
+              <div class="alerts-list__timestamp">29/04/2026 09:15</div>
+            </div>
+            <button class="btn btn--secondary btn-revisada">Marcar como revisada</button>
+          </li>
+
+          <!-- Alerta Informativa 3 -->
+          <li class="alerts-list__item" style="border-left: 4px solid var(--status-info);">
+            <div class="alerts-list__icon alerts-list__icon--info">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" x2="12" y1="16" y2="12"/>
+                <line x1="12" x2="12.01" y1="8" y2="8"/>
+              </svg>
+            </div>
+            <div class="alerts-list__content">
+              <div class="alerts-list__title">Plan de producción generado</div>
+              <div class="alerts-list__description">Producción: plan del 29/04 disponible para aprobación.</div>
+              <div class="alerts-list__timestamp">29/04/2026 06:00</div>
+            </div>
+            <button class="btn btn--secondary btn-revisada">Marcar como revisada</button>
+          </li>
+
+          <!-- Alerta Informativa 4 -->
+          <li class="alerts-list__item" style="border-left: 4px solid var(--status-info);">
+            <div class="alerts-list__icon alerts-list__icon--info">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" x2="12" y1="16" y2="12"/>
+                <line x1="12" x2="12.01" y1="8" y2="8"/>
+              </svg>
+            </div>
+            <div class="alerts-list__content">
+              <div class="alerts-list__title">Mantenimiento programado</div>
+              <div class="alerts-list__description">Centro: horno rotativo. Sábado 03/05 de 14:00 a 18:00.</div>
+              <div class="alerts-list__timestamp">28/04/2026 16:00</div>
+            </div>
+            <button class="btn btn--secondary btn-revisada">Marcar como revisada</button>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Vista 5: Producción -->
+      <section id="view-produccion" class="view">
+        <div class="view-header">
+          <div class="pedidos-header">
+            <div>
+              <h1 class="view-title">Plan de Producción</h1>
+              <p class="view-subtitle">Planificación diaria con motor JIT</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: var(--space-md);">
+              <div style="text-align: right;">
+                <div id="produccion-fecha" style="font-size: 14px; color: var(--text-secondary);"></div>
+                <div style="margin-top: 4px;"><span class="badge badge--warning" id="produccion-estado">BORRADOR</span></div>
+              </div>
+              <button class="btn btn--secondary" id="btn-generar-plan">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                  <path d="M3 3v5h5"/>
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                  <path d="M16 21h5v-5"/>
+                </svg>
+                Generar plan
+              </button>
+              <button class="btn btn--primary" id="btn-aprobar-plan">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                Aprobar plan
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabla del Plan Diario -->
+        <div class="table-container">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Cantidad sugerida</th>
+                <th>Cantidad a producir</th>
+                <th>Insumos principales</th>
+                <th>Sucursal destino</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Medialunas de manteca</td>
+                <td>
+                  <span class="badge badge--info" style="margin-right: var(--space-xs);">JIT</span>
+                  450 un.
+                </td>
+                <td><input type="number" value="450" min="0" style="width: 80px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 4px;"></td>
+                <td>Harina 0000: 22.5 kg, Manteca: 9 kg, Azúcar: 4.5 kg</td>
+                <td>Todas</td>
+                <td><span class="badge badge--preparation">EN PRODUCCIÓN</span></td>
+              </tr>
+              <tr>
+                <td>Pan francés</td>
+                <td>
+                  <span class="badge badge--info" style="margin-right: var(--space-xs);">JIT</span>
+                  320 un.
+                </td>
+                <td><input type="number" value="320" min="0" style="width: 80px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 4px;"></td>
+                <td>Harina 000: 32 kg, Levadura: 1.6 kg, Sal: 0.64 kg</td>
+                <td>Todas</td>
+                <td><span class="badge badge--pending">PENDIENTE</span></td>
+              </tr>
+              <tr>
+                <td>Facturas surtidas</td>
+                <td>
+                  <span class="badge badge--info" style="margin-right: var(--space-xs);">JIT</span>
+                  280 un.
+                </td>
+                <td><input type="number" value="280" min="0" style="width: 80px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 4px;"></td>
+                <td>Harina 0000: 14 kg, Manteca: 5.6 kg, Huevos: 28 un.</td>
+                <td>Todas</td>
+                <td><span class="badge badge--pending">PENDIENTE</span></td>
+              </tr>
+              <tr>
+                <td>Croissants</td>
+                <td>
+                  <span class="badge badge--info" style="margin-right: var(--space-xs);">JIT</span>
+                  200 un.
+                </td>
+                <td><input type="number" value="200" min="0" style="width: 80px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 4px;"></td>
+                <td>Harina 0000: 12 kg, Manteca: 6 kg, Leche: 4 L</td>
+                <td>Todas</td>
+                <td><span class="badge badge--pending">PENDIENTE</span></td>
+              </tr>
+              <tr>
+                <td>Pan lactal (x molde)</td>
+                <td>
+                  <span class="badge badge--info" style="margin-right: var(--space-xs);">JIT</span>
+                  85 un.
+                </td>
+                <td><input type="number" value="85" min="0" style="width: 80px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 4px;"></td>
+                <td>Harina 000: 25.5 kg, Leche: 8.5 L, Azúcar: 2.5 kg</td>
+                <td>Todas</td>
+                <td><span class="badge badge--pending">PENDIENTE</span></td>
+              </tr>
+              <tr>
+                <td>Chipá</td>
+                <td>
+                  <span class="badge badge--info" style="margin-right: var(--space-xs);">JIT</span>
+                  150 un.
+                </td>
+                <td><input type="number" value="150" min="0" style="width: 80px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 4px;"></td>
+                <td>Almidón: 15 kg, Queso: 7.5 kg, Huevos: 15 un.</td>
+                <td>Todas</td>
+                <td><span class="badge badge--pending">PENDIENTE</span></td>
+              </tr>
+              <tr>
+                <td>Pan de campo</td>
+                <td>
+                  <span class="badge badge--info" style="margin-right: var(--space-xs);">JIT</span>
+                  60 un.
+                </td>
+                <td><input type="number" value="60" min="0" style="width: 80px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 4px;"></td>
+                <td>Harina 000: 18 kg, Harina integral: 6 kg, Semillas: 1.2 kg</td>
+                <td>Todas</td>
+                <td><span class="badge badge--pending">PENDIENTE</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Panel de Disponibilidad de Insumos -->
+        <div class="card" style="margin-top: var(--space-lg);">
+          <h2 class="card__title">Disponibilidad de Insumos</h2>
+          <div class="table-container">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Insumo</th>
+                  <th>Stock disponible</th>
+                  <th>Unidad</th>
+                  <th>Producción máxima habilitada</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Harina 000</td>
+                  <td>150 kg</td>
+                  <td>kg</td>
+                  <td>500 un. (pan francés)</td>
+                  <td><span class="badge badge--ok">OK</span></td>
+                </tr>
+                <tr>
+                  <td>Harina 0000</td>
+                  <td>180 kg</td>
+                  <td>kg</td>
+                  <td>800 un. (medialunas)</td>
+                  <td><span class="badge badge--ok">OK</span></td>
+                </tr>
+                <tr>
+                  <td>Manteca</td>
+                  <td>8 kg</td>
+                  <td>kg</td>
+                  <td>400 un. (medialunas)</td>
+                  <td><span class="badge badge--warning">BAJO</span></td>
+                </tr>
+                <tr>
+                  <td>Levadura</td>
+                  <td>5 kg</td>
+                  <td>kg</td>
+                  <td>300 un. (pan francés)</td>
+                  <td><span class="badge badge--danger">CRÍTICO</span></td>
+                </tr>
+                <tr>
+                  <td>Azúcar</td>
+                  <td>45 kg</td>
+                  <td>kg</td>
+                  <td>900 un. (facturas)</td>
+                  <td><span class="badge badge--ok">OK</span></td>
+                </tr>
+                <tr>
+                  <td>Huevos</td>
+                  <td>120 un.</td>
+                  <td>un.</td>
+                  <td>600 un. (facturas)</td>
+                  <td><span class="badge badge--ok">OK</span></td>
+                </tr>
+                <tr>
+                  <td>Leche</td>
+                  <td>40 L</td>
+                  <td>L</td>
+                  <td>400 un. (pan lactal)</td>
+                  <td><span class="badge badge--ok">OK</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Vista 6: Chat -->
+      <section id="view-chat" class="view">
+        <div class="view-header">
+          <h1 class="view-title">Chat Operativo</h1>
+          <p class="view-subtitle">Comunicación interna por sucursal y área</p>
+        </div>
+
+        <div class="chat-container">
+          <!-- Panel Izquierdo: Lista de Canales -->
+          <div class="chat-channels">
+            <div class="chat-channels__header">
+              <div class="chat-channels__title">Canales</div>
+            </div>
+            <ul class="chat-channels__list">
+              <!-- Grupo: Por sucursal -->
+              <li class="chat-channels__group">
+                <div class="chat-channels__group-label">Por sucursal</div>
+                <div class="chat-channel" data-channel="centro">
+                  <div class="chat-channel__name">
+                    Centro
+                    <span class="chat-channel__badge">3</span>
+                  </div>
+                  <div class="chat-channel__last-message">Tomás: Producción completada</div>
+                </div>
+                <div class="chat-channel active" data-channel="palermo">
+                  <div class="chat-channel__name">
+                    Palermo
+                    <span class="chat-channel__badge">2</span>
+                  </div>
+                  <div class="chat-channel__last-message">Valeria: ¿Confirmaron el pedido?</div>
+                </div>
+                <div class="chat-channel" data-channel="belgrano">
+                  <div class="chat-channel__name">
+                    Belgrano
+                    <span class="chat-channel__badge">0</span>
+                  </div>
+                  <div class="chat-channel__last-message">Lucas: Todo en orden</div>
+                </div>
+                <div class="chat-channel" data-channel="villa-crespo">
+                  <div class="chat-channel__name">
+                    Villa Crespo
+                    <span class="chat-channel__badge">1</span>
+                  </div>
+                  <div class="chat-channel__last-message">Necesito reposición de...</div>
+                </div>
+              </li>
+              <!-- Grupo: Por área -->
+              <li class="chat-channels__group">
+                <div class="chat-channels__group-label">Por área</div>
+                <div class="chat-channel" data-channel="produccion">
+                  <div class="chat-channel__name">
+                    Producción
+                    <span class="chat-channel__badge">5</span>
+                  </div>
+                  <div class="chat-channel__last-message">Plan del día aprobado</div>
+                </div>
+                <div class="chat-channel" data-channel="logistica">
+                  <div class="chat-channel__name">
+                    Logística
+                    <span class="chat-channel__badge">0</span>
+                  </div>
+                  <div class="chat-channel__last-message">Envío #ENV-0091 despachado</div>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Panel Derecho: Conversación -->
+          <div class="chat-messages">
+            <div class="chat-messages__header">
+              <div class="chat-messages__title">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                </svg>
+                # Palermo
+              </div>
+              <div class="chat-messages__participants">4 participantes activos</div>
+            </div>
+
+            <div class="chat-messages__list">
+              <!-- Mensaje 1 - Recibido -->
+              <div class="chat-message chat-message--received">
+                <div class="chat-message__sender">Martín Oviedo</div>
+                <div class="chat-message__content">
+                  Buenos días equipo. ¿Alguien confirmó el pedido de medialunas para Palermo?
+                </div>
+                <div class="chat-message__time">08:15</div>
+              </div>
+
+              <!-- Mensaje 2 - Recibido -->
+              <div class="chat-message chat-message--received">
+                <div class="chat-message__sender">Valeria Ríos</div>
+                <div class="chat-message__content">
+                  Sí, Martín. El pedido #PED-0142 ya está en tránsito. Debería llegar antes de las 10.
+                </div>
+                <div class="chat-message__time">08:18</div>
+              </div>
+
+              <!-- Mensaje 3 - Enviado -->
+              <div class="chat-message chat-message--sent">
+                <div class="chat-message__sender">Vos</div>
+                <div class="chat-message__content">
+                  Perfecto. ¿Llega completo o hay algún ítem pendiente?
+                </div>
+                <div class="chat-message__time">08:20</div>
+              </div>
+
+              <!-- Mensaje 4 - Recibido con tarjeta de contexto -->
+              <div class="chat-message chat-message--received">
+                <div class="chat-message__sender">Valeria Ríos</div>
+                <div class="chat-message__content">
+                  Llega completo. Te paso el detalle:
+                  <div class="chat-context-card">
+                    <div class="chat-context-card__title">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="20" height="14" x="2" y="5" rx="2"/>
+                        <line x1="2" x2="22" y1="10" y2="10"/>
+                      </svg>
+                      Pedido #PED-0142
+                      <span class="chat-context-card__status badge badge--transit" style="margin-left: auto;">EN TRÁNSITO</span>
+                    </div>
+                    <div>50 Medialunas, 30 Facturas, 40 Pan francés</div>
+                  </div>
+                </div>
+                <div class="chat-message__time">08:22</div>
+              </div>
+
+              <!-- Mensaje 5 - Recibido -->
+              <div class="chat-message chat-message--received">
+                <div class="chat-message__sender">Tomás Abad</div>
+                <div class="chat-message__content">
+                  Producción de la mañana completada. Todo listo para los envíos de las 9.
+                </div>
+                <div class="chat-message__time">09:05</div>
+              </div>
+
+              <!-- Mensaje 6 - Recibido con tarjeta de contexto -->
+              <div class="chat-message chat-message--received">
+                <div class="chat-message__sender">Sofía Navarro</div>
+                <div class="chat-message__content">
+                  Confirmo salida del envío para Belgrano:
+                  <div class="chat-context-card">
+                    <div class="chat-context-card__title">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10 17h4V5H2v12h3"/>
+                        <path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5"/>
+                      </svg>
+                      Envío #ENV-0091
+                      <span class="chat-context-card__status badge badge--transit" style="margin-left: auto;">EN TRÁNSITO</span>
+                    </div>
+                    <div>Destino: Belgrano | Salida: 09:30</div>
+                  </div>
+                </div>
+                <div class="chat-message__time">09:32</div>
+              </div>
+
+              <!-- Mensaje 7 - Enviado -->
+              <div class="chat-message chat-message--sent">
+                <div class="chat-message__sender">Vos</div>
+                <div class="chat-message__content">
+                  ¿Alguien vio el reporte de stock de Villa Crespo? Están pidiendo reposición urgente de chipá.
+                </div>
+                <div class="chat-message__time">10:15</div>
+              </div>
+
+              <!-- Mensaje 8 - Recibido -->
+              <div class="chat-message chat-message--received">
+                <div class="chat-message__sender">Valeria Ríos</div>
+                <div class="chat-message__content">
+                  Lo veo ahora. ¿Necesitan que prioricemos el envío?
+                </div>
+                <div class="chat-message__time">10:18</div>
+              </div>
+
+              <!-- Mensaje 9 - Recibido con tarjeta de contexto -->
+              <div class="chat-message chat-message--received">
+                <div class="chat-message__sender">Martín Oviedo</div>
+                <div class="chat-message__content">
+                  Sí, por favor. Hay que generar un nuevo pedido:
+                  <div class="chat-context-card">
+                    <div class="chat-context-card__title">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="20" height="14" x="2" y="5" rx="2"/>
+                        <line x1="2" x2="22" y1="10" y2="10"/>
+                      </svg>
+                      Pedido #PED-0143
+                      <span class="chat-context-card__status badge badge--pending" style="margin-left: auto;">PENDIENTE</span>
+                    </div>
+                    <div>60 Chipá, 40 Pan de campo | Destino: Villa Crespo</div>
+                  </div>
+                </div>
+                <div class="chat-message__time">10:25</div>
+              </div>
+
+              <!-- Mensaje 10 - Enviado -->
+              <div class="chat-message chat-message--sent">
+                <div class="chat-message__sender">Vos</div>
+                <div class="chat-message__content">
+                  Dale, lo apruebo ahora. Que salga en el próximo envío.
+                </div>
+                <div class="chat-message__time">10:28</div>
+              </div>
+            </div>
+
+            <!-- Input de mensaje -->
+            <div class="chat-input">
+              <input type="text" placeholder="Escribir mensaje...">
+              <div class="chat-input__actions">
+                <button title="Adjuntar archivo">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+                  </svg>
+                </button>
+                <button title="Enviar">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" x2="11" y1="2" y2="13"/>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Vista 7: Logística -->
+      <section id="view-logistica" class="view">
+        <div class="view-header">
+          <h1 class="view-title">Logística y Distribución</h1>
+          <p class="view-subtitle">Control de envíos y despachos</p>
+        </div>
+
+        <!-- Tarjetas resumen del día -->
+        <div class="logistica-cards">
+          <div class="logistica-card">
+            <div class="logistica-card__label">Despachados hoy</div>
+            <div class="logistica-card__value logistica-card__value--ok">5</div>
+          </div>
+          <div class="logistica-card">
+            <div class="logistica-card__label">En tránsito</div>
+            <div class="logistica-card__value logistica-card__value--warning">2</div>
+          </div>
+          <div class="logistica-card">
+            <div class="logistica-card__label">Entregados</div>
+            <div class="logistica-card__value logistica-card__value--ok">12</div>
+          </div>
+          <div class="logistica-card">
+            <div class="logistica-card__label">Con discrepancia</div>
+            <div class="logistica-card__value logistica-card__value--danger">1</div>
+          </div>
+        </div>
+
+        <!-- Tabla de Envíos -->
+        <div class="table-container">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID envío</th>
+                <th>Origen</th>
+                <th>Destino</th>
+                <th>Productos</th>
+                <th>Fecha despacho</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>#ENV-0091</td>
+                <td>Centro</td>
+                <td>Belgrano</td>
+                <td>Medialunas, Pan francés, Facturas</td>
+                <td>29/04/2026 09:30</td>
+                <td><span class="badge badge--transit">EN TRÁNSITO</span></td>
+                <td>
+                  <button class="btn btn--secondary btn-confirmar-recepcion" style="font-size: 11px; padding: 4px 8px;">
+                    Confirmar recepción
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>#ENV-0090</td>
+                <td>Centro</td>
+                <td>Palermo</td>
+                <td>50 Medialunas, 30 Facturas, 40 Pan francés</td>
+                <td>29/04/2026 08:00</td>
+                <td><span class="badge badge--delivered">ENTREGADO</span></td>
+                <td>
+                  <button class="btn btn--secondary" style="font-size: 11px; padding: 4px 8px;" disabled>
+                    Ver detalle
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>#ENV-0089</td>
+                <td>Centro</td>
+                <td>Villa Crespo</td>
+                <td>Pan lactal, Chipá, Croissants</td>
+                <td>28/04/2026 16:00</td>
+                <td><span class="badge badge--delivered">ENTREGADO</span></td>
+                <td>
+                  <button class="btn btn--secondary" style="font-size: 11px; padding: 4px 8px;" disabled>
+                    Ver detalle
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>#ENV-0088</td>
+                <td>Centro</td>
+                <td>Palermo</td>
+                <td>Harina 0000, Manteca, Azúcar</td>
+                <td>28/04/2026 14:30</td>
+                <td><span class="badge badge--transit">EN TRÁNSITO</span></td>
+                <td>
+                  <button class="btn btn--secondary btn-confirmar-recepcion" style="font-size: 11px; padding: 4px 8px;">
+                    Confirmar recepción
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>#ENV-0087</td>
+                <td>Centro</td>
+                <td>Belgrano</td>
+                <td>Pan de campo, Croissants, Chipá</td>
+                <td>28/04/2026 10:00</td>
+                <td><span class="badge badge--delivered">ENTREGADO</span></td>
+                <td>
+                  <button class="btn btn--secondary" style="font-size: 11px; padding: 4px 8px;" disabled>
+                    Ver detalle
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>#ENV-0086</td>
+                <td>Centro</td>
+                <td>Villa Crespo</td>
+                <td>Medialunas, Pan francés, Pan lactal</td>
+                <td>27/04/2026 17:00</td>
+                <td><span class="badge badge--delivered">ENTREGADO</span></td>
+                <td>
+                  <button class="btn btn--secondary" style="font-size: 11px; padding: 4px 8px;" disabled>
+                    Ver detalle
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>#ENV-0085</td>
+                <td>Centro</td>
+                <td>Palermo</td>
+                <td>Facturas, Croissants, Pan de campo</td>
+                <td>27/04/2026 09:00</td>
+                <td><span class="badge badge--info">CON DISCREPANCIA</span></td>
+                <td>
+                  <button class="btn btn--secondary" style="font-size: 11px; padding: 4px 8px;">
+                    Ver discrepancia
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>#ENV-0084</td>
+                <td>Centro</td>
+                <td>Belgrano</td>
+                <td>Harina 000, Levadura, Huevos</td>
+                <td>26/04/2026 15:30</td>
+                <td><span class="badge badge--delivered">ENTREGADO</span></td>
+                <td>
+                  <button class="btn btn--secondary" style="font-size: 11px; padding: 4px 8px;" disabled>
+                    Ver detalle
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Panel Lateral: Confirmar Recepción -->
+      <div class="slide-panel-overlay" id="slide-panel-overlay"></div>
+      <div class="slide-panel" id="slide-panel">
+        <div class="slide-panel__header">
+          <h2 class="slide-panel__title">Confirmar recepción — Envío <span id="recepcion-envio-id">#ENV-XXX</span></h2>
+          <button class="slide-panel__close" id="slide-panel-close">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" x2="6" y1="6" y2="18"/>
+              <line x1="6" x2="18" y1="6" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="slide-panel__body">
+          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: var(--space-md);">
+            Verificá los productos recibidos y marcá cualquier discrepancia.
+          </p>
+          <table class="recepcion-table">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Cantidad despachada</th>
+                <th>Cantidad recibida</th>
+              </tr>
+            </thead>
+            <tbody id="recepcion-productos">
+              <tr>
+                <td>Medialunas de manteca</td>
+                <td>50 un.</td>
+                <td><input type="number" value="50" min="0"></td>
+              </tr>
+              <tr>
+                <td>Pan francés</td>
+                <td>40 un.</td>
+                <td><input type="number" value="40" min="0"></td>
+              </tr>
+              <tr>
+                <td>Facturas surtidas</td>
+                <td>30 un.</td>
+                <td><input type="number" value="30" min="0"></td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="margin-top: var(--space-md);">
+            <label style="display: flex; align-items: center; gap: var(--space-sm); font-size: 13px; color: var(--text-secondary);">
+              <input type="checkbox" id="sin-novedades">
+              Sin novedades — todos los productos fueron recibidos correctamente
+            </label>
+          </div>
+        </div>
+        <div class="slide-panel__footer">
+          <button class="btn btn--secondary" id="slide-panel-cancelar">Cancelar</button>
+          <button class="btn btn--primary">Confirmar recepción</button>
+        </div>
+      </div>
+
+      <!-- Vista 8: Reportes -->
+      <section id="view-reportes" class="view">
+        <div class="view-header">
+          <h1 class="view-title">Reportes y Análisis</h1>
+          <p class="view-subtitle">Histórico y métricas de la cadena</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="reportes-tabs">
+          <button class="reportes-tab active" data-tab="ventas-consumo">Ventas y Consumo</button>
+          <button class="reportes-tab" data-tab="movimientos-stock">Movimientos de Stock</button>
+          <button class="reportes-tab" data-tab="historial-pedidos">Historial de Pedidos</button>
+        </div>
+
+        <!-- Controles -->
+        <div class="reportes-controls">
+          <div style="display: flex; align-items: center; gap: var(--space-sm);">
+            <label style="font-size: 12px; color: var(--text-secondary);">Sucursal:</label>
+            <select>
+              <option value="">Todas las sucursales</option>
+              <option value="centro">Centro</option>
+              <option value="palermo">Palermo</option>
+              <option value="belgrano">Belgrano</option>
+              <option value="villa-crespo">Villa Crespo</option>
+            </select>
+          </div>
+          <div style="display: flex; align-items: center; gap: var(--space-sm);">
+            <label style="font-size: 12px; color: var(--text-secondary);">Desde:</label>
+            <input type="date" value="2026-03-01" style="padding: var(--space-sm); border: 1px solid var(--border); border-radius: var(--radius-sm);">
+          </div>
+          <div style="display: flex; align-items: center; gap: var(--space-sm);">
+            <label style="font-size: 12px; color: var(--text-secondary);">Hasta:</label>
+            <input type="date" value="2026-04-29" style="padding: var(--space-sm); border: 1px solid var(--border); border-radius: var(--radius-sm);">
+          </div>
+        </div>
+
+        <!-- Tab: Ventas y Consumo -->
+        <div class="reportes-tab-content active" data-content="ventas-consumo">
+          <div class="card">
+            <h2 class="card__title">Consumo últimos 30 días</h2>
+            <div class="chart-container chart-container--large">
+              <svg viewBox="0 0 800 250" preserveAspectRatio="none">
+                <!-- Ejes -->
+                <line x1="50" y1="20" x2="50" y2="220" stroke="#E8E3DC" stroke-width="1"/>
+                <line x1="50" y1="220" x2="780" y2="220" stroke="#E8E3DC" stroke-width="1"/>
+
+                <!-- Líneas de grilla -->
+                <line x1="50" y1="60" x2="780" y2="60" stroke="#E8E3DC" stroke-width="0.5" stroke-dasharray="4"/>
+                <line x1="50" y1="100" x2="780" y2="100" stroke="#E8E3DC" stroke-width="0.5" stroke-dasharray="4"/>
+                <line x1="50" y1="140" x2="780" y2="140" stroke="#E8E3DC" stroke-width="0.5" stroke-dasharray="4"/>
+                <line x1="50" y1="180" x2="780" y2="180" stroke="#E8E3DC" stroke-width="0.5" stroke-dasharray="4"/>
+
+                <!-- Serie 1: Medialunas (dorado) -->
+                <polyline
+                  fill="none"
+                  stroke="#C8860A"
+                  stroke-width="2.5"
+                  points="50,180 100,160 150,140 200,120 250,100 300,90 350,110 400,130 450,100 500,80 550,70 600,90 650,100 700,80 750,60"
+                />
+
+                <!-- Serie 2: Pan francés (azul) -->
+                <polyline
+                  fill="none"
+                  stroke="#1565C0"
+                  stroke-width="2.5"
+                  points="50,160 100,150 150,130 200,140 250,120 300,100 350,80 400,90 450,110 500,100 550,90 600,70 650,80 700,60 750,50"
+                />
+
+                <!-- Puntos Serie 1 -->
+                <circle cx="50" cy="180" r="4" fill="#C8860A"/>
+                <circle cx="100" cy="160" r="4" fill="#C8860A"/>
+                <circle cx="150" cy="140" r="4" fill="#C8860A"/>
+                <circle cx="200" cy="120" r="4" fill="#C8860A"/>
+                <circle cx="250" cy="100" r="4" fill="#C8860A"/>
+                <circle cx="300" cy="90" r="4" fill="#C8860A"/>
+                <circle cx="350" cy="110" r="4" fill="#C8860A"/>
+                <circle cx="400" cy="130" r="4" fill="#C8860A"/>
+                <circle cx="450" cy="100" r="4" fill="#C8860A"/>
+                <circle cx="500" cy="80" r="4" fill="#C8860A"/>
+                <circle cx="550" cy="70" r="4" fill="#C8860A"/>
+                <circle cx="600" cy="90" r="4" fill="#C8860A"/>
+                <circle cx="650" cy="100" r="4" fill="#C8860A"/>
+                <circle cx="700" cy="80" r="4" fill="#C8860A"/>
+                <circle cx="750" cy="60" r="4" fill="#C8860A"/>
+
+                <!-- Puntos Serie 2 -->
+                <circle cx="50" cy="160" r="4" fill="#1565C0"/>
+                <circle cx="100" cy="150" r="4" fill="#1565C0"/>
+                <circle cx="150" cy="130" r="4" fill="#1565C0"/>
+                <circle cx="200" cy="140" r="4" fill="#1565C0"/>
+                <circle cx="250" cy="120" r="4" fill="#1565C0"/>
+                <circle cx="300" cy="100" r="4" fill="#1565C0"/>
+                <circle cx="350" cy="80" r="4" fill="#1565C0"/>
+                <circle cx="400" cy="90" r="4" fill="#1565C0"/>
+                <circle cx="450" cy="110" r="4" fill="#1565C0"/>
+                <circle cx="500" cy="100" r="4" fill="#1565C0"/>
+                <circle cx="550" cy="90" r="4" fill="#1565C0"/>
+                <circle cx="600" cy="70" r="4" fill="#1565C0"/>
+                <circle cx="650" cy="80" r="4" fill="#1565C0"/>
+                <circle cx="700" cy="60" r="4" fill="#1565C0"/>
+                <circle cx="750" cy="50" r="4" fill="#1565C0"/>
+
+                <!-- Etiquetas eje X -->
+                <text x="50" y="240" font-size="10" fill="#6B6560" text-anchor="middle">01/04</text>
+                <text x="200" y="240" font-size="10" fill="#6B6560" text-anchor="middle">06/04</text>
+                <text x="350" y="240" font-size="10" fill="#6B6560" text-anchor="middle">11/04</text>
+                <text x="500" y="240" font-size="10" fill="#6B6560" text-anchor="middle">16/04</text>
+                <text x="650" y="240" font-size="10" fill="#6B6560" text-anchor="middle">21/04</text>
+                <text x="750" y="240" font-size="10" fill="#6B6560" text-anchor="middle">26/04</text>
+
+                <!-- Etiquetas eje Y -->
+                <text x="45" y="225" font-size="10" fill="#6B6560" text-anchor="end">0</text>
+                <text x="45" y="185" font-size="10" fill="#6B6560" text-anchor="end">250</text>
+                <text x="45" y="145" font-size="10" fill="#6B6560" text-anchor="end">500</text>
+                <text x="45" y="105" font-size="10" fill="#6B6560" text-anchor="end">750</text>
+                <text x="45" y="65" font-size="10" fill="#6B6560" text-anchor="end">1000</text>
+              </svg>
+            </div>
+            <div class="chart-legend">
+              <div class="chart-legend__item">
+                <div class="chart-legend__color" style="background-color: #C8860A;"></div>
+                Medialunas de manteca
+              </div>
+              <div class="chart-legend__item">
+                <div class="chart-legend__color" style="background-color: #1565C0;"></div>
+                Pan francés
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Movimientos de Stock -->
+        <div class="reportes-tab-content" data-content="movimientos-stock">
+          <div class="table-container">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Producto</th>
+                  <th>Tipo</th>
+                  <th>Cantidad</th>
+                  <th>Motivo</th>
+                  <th>Usuario</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>29/04/2026</td>
+                  <td>Harina 0000</td>
+                  <td><span class="badge badge--ok">Entrada</span></td>
+                  <td>+50 kg</td>
+                  <td>Compra a proveedor</td>
+                  <td>Martín Oviedo</td>
+                </tr>
+                <tr>
+                  <td>29/04/2026</td>
+                  <td>Medialunas de manteca</td>
+                  <td><span class="badge badge--danger">Salida</span></td>
+                  <td>-150 un.</td>
+                  <td>Envío a Palermo</td>
+                  <td>Sofía Navarro</td>
+                </tr>
+                <tr>
+                  <td>29/04/2026</td>
+                  <td>Pan francés</td>
+                  <td><span class="badge badge--danger">Salida</span></td>
+                  <td>-80 un.</td>
+                  <td>Envío a Belgrano</td>
+                  <td>Sofía Navarro</td>
+                </tr>
+                <tr>
+                  <td>28/04/2026</td>
+                  <td>Manteca</td>
+                  <td><span class="badge badge--ok">Entrada</span></td>
+                  <td>+15 kg</td>
+                  <td>Compra a proveedor</td>
+                  <td>Martín Oviedo</td>
+                </tr>
+                <tr>
+                  <td>28/04/2026</td>
+                  <td>Facturas surtidas</td>
+                  <td><span class="badge badge--danger">Salida</span></td>
+                  <td>-100 un.</td>
+                  <td>Envío a Villa Crespo</td>
+                  <td>Sofía Navarro</td>
+                </tr>
+                <tr>
+                  <td>28/04/2026</td>
+                  <td>Levadura</td>
+                  <td><span class="badge badge--info">Ajuste</span></td>
+                  <td>-2 kg</td>
+                  <td>Merma por vencimiento</td>
+                  <td>Tomás Abad</td>
+                </tr>
+                <tr>
+                  <td>27/04/2026</td>
+                  <td>Azúcar</td>
+                  <td><span class="badge badge--ok">Entrada</span></td>
+                  <td>+30 kg</td>
+                  <td>Compra a proveedor</td>
+                  <td>Martín Oviedo</td>
+                </tr>
+                <tr>
+                  <td>27/04/2026</td>
+                  <td>Croissants</td>
+                  <td><span class="badge badge--danger">Salida</span></td>
+                  <td>-120 un.</td>
+                  <td>Envío a Palermo</td>
+                  <td>Sofía Navarro</td>
+                </tr>
+                <tr>
+                  <td>27/04/2026</td>
+                  <td>Pan lactal</td>
+                  <td><span class="badge badge--danger">Salida</span></td>
+                  <td>-60 un.</td>
+                  <td>Envío a Belgrano</td>
+                  <td>Sofía Navarro</td>
+                </tr>
+                <tr>
+                  <td>26/04/2026</td>
+                  <td>Huevos</td>
+                  <td><span class="badge badge--ok">Entrada</span></td>
+                  <td>+200 un.</td>
+                  <td>Compra a proveedor</td>
+                  <td>Martín Oviedo</td>
+                </tr>
+                <tr>
+                  <td>26/04/2026</td>
+                  <td>Chipá</td>
+                  <td><span class="badge badge--danger">Salida</span></td>
+                  <td>-80 un.</td>
+                  <td>Envío a Villa Crespo</td>
+                  <td>Sofía Navarro</td>
+                </tr>
+                <tr>
+                  <td>26/04/2026</td>
+                  <td>Pan de campo</td>
+                  <td><span class="badge badge--danger">Salida</span></td>
+                  <td>-40 un.</td>
+                  <td>Envío a Centro</td>
+                  <td>Sofía Navarro</td>
+                </tr>
+                <tr>
+                  <td>25/04/2026</td>
+                  <td>Harina 000</td>
+                  <td><span class="badge badge--ok">Entrada</span></td>
+                  <td>+100 kg</td>
+                  <td>Compra a proveedor</td>
+                  <td>Martín Oviedo</td>
+                </tr>
+                <tr>
+                  <td>25/04/2026</td>
+                  <td>Medialunas de manteca</td>
+                  <td><span class="badge badge--info">Ajuste</span></td>
+                  <td>+25 un.</td>
+                  <td>Reposición de producción</td>
+                  <td>Tomás Abad</td>
+                </tr>
+                <tr>
+                  <td>25/04/2026</td>
+                  <td>Leche</td>
+                  <td><span class="badge badge--ok">Entrada</span></td>
+                  <td>+50 L</td>
+                  <td>Compra a proveedor</td>
+                  <td>Martín Oviedo</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab: Historial de Pedidos -->
+        <div class="reportes-tab-content" data-content="historial-pedidos">
+          <div class="table-container">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>ID Pedido</th>
+                  <th>Fecha</th>
+                  <th>Origen</th>
+                  <th>Destino</th>
+                  <th>Productos</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>#PED-0142</td>
+                  <td>28/04/2026</td>
+                  <td>Centro</td>
+                  <td>Palermo</td>
+                  <td>50 Medialunas, 30 Facturas, 40 Pan francés</td>
+                  <td><span class="badge badge--transit">EN TRÁNSITO</span></td>
+                </tr>
+                <tr>
+                  <td>#PED-0141</td>
+                  <td>28/04/2026</td>
+                  <td>Centro</td>
+                  <td>Belgrano</td>
+                  <td>Pan lactal, Chipá, Croissants</td>
+                  <td><span class="badge badge--preparation">EN PREPARACIÓN</span></td>
+                </tr>
+                <tr>
+                  <td>#PED-0140</td>
+                  <td>27/04/2026</td>
+                  <td>Centro</td>
+                  <td>Villa Crespo</td>
+                  <td>Medialunas, Pan de campo</td>
+                  <td><span class="badge badge--delivered">ENTREGADO</span></td>
+                </tr>
+                <tr>
+                  <td>#PED-0139</td>
+                  <td>27/04/2026</td>
+                  <td>Palermo</td>
+                  <td>Centro</td>
+                  <td>Facturas surtidas, Huevos</td>
+                  <td><span class="badge badge--pending">PENDIENTE</span></td>
+                </tr>
+                <tr>
+                  <td>#PED-0138</td>
+                  <td>26/04/2026</td>
+                  <td>Centro</td>
+                  <td>Belgrano</td>
+                  <td>Pan francés, Manteca, Levadura</td>
+                  <td><span class="badge badge--delivered">ENTREGADO</span></td>
+                </tr>
+                <tr>
+                  <td>#PED-0137</td>
+                  <td>26/04/2026</td>
+                  <td>Villa Crespo</td>
+                  <td>Centro</td>
+                  <td>Croissants, Pan lactal</td>
+                  <td><span class="badge badge--cancelled">CANCELADO</span></td>
+                </tr>
+                <tr>
+                  <td>#PED-0136</td>
+                  <td>25/04/2026</td>
+                  <td>Centro</td>
+                  <td>Palermo</td>
+                  <td>Harina 0000, Azúcar, Sal</td>
+                  <td><span class="badge badge--delivered">ENTREGADO</span></td>
+                </tr>
+                <tr>
+                  <td>#PED-0135</td>
+                  <td>25/04/2026</td>
+                  <td>Belgrano</td>
+                  <td>Centro</td>
+                  <td>Chipá, Medialunas de manteca</td>
+                  <td><span class="badge badge--delivered">ENTREGADO</span></td>
+                </tr>
+                <tr>
+                  <td>#PED-0134</td>
+                  <td>24/04/2026</td>
+                  <td>Centro</td>
+                  <td>Villa Crespo</td>
+                  <td>Pan lactal, Facturas, Croissants</td>
+                  <td><span class="badge badge--delivered">ENTREGADO</span></td>
+                </tr>
+                <tr>
+                  <td>#PED-0133</td>
+                  <td>24/04/2026</td>
+                  <td>Centro</td>
+                  <td>Palermo</td>
+                  <td>Medialunas, Pan francés, Chipá</td>
+                  <td><span class="badge badge--delivered">ENTREGADO</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ============================================
+       JAVASCRIPT — Navegación
+       ============================================ -->
+  <script>
+    (function() {
+      'use strict';
+
+      // Referencias al DOM
+      const sidebarItems = document.querySelectorAll('.sidebar__item');
+      const views = document.querySelectorAll('.view');
+
+      // Función para cambiar de vista
+      function navigateTo(viewId) {
+        // Remover clase active de todos los items del sidebar
+        sidebarItems.forEach(item => {
+          item.classList.remove('active');
+          if (item.dataset.view === viewId) {
+            item.classList.add('active');
+          }
+        });
+
+        // Ocultar todas las vistas y mostrar la seleccionada
+        views.forEach(view => {
+          view.classList.remove('active');
+          if (view.id === 'view-' + viewId) {
+            view.classList.add('active');
+          }
+        });
+      }
+
+      // Agregar event listeners a los items del sidebar
+      sidebarItems.forEach(item => {
+        item.addEventListener('click', function(e) {
+          e.preventDefault();
+          const viewId = this.dataset.view;
+          navigateTo(viewId);
+        });
+      });
+
+      // Manejar selector de sucursal
+      const branchSelect = document.getElementById('branch-select');
+      branchSelect.addEventListener('change', function() {
+        console.log('Sucursal cambiada a:', this.value);
+      });
+
+      // ==========================================
+      // MODAL DE NUEVO PEDIDO
+      // ==========================================
+      const btnNuevoPedido = document.getElementById('btn-nuevo-pedido');
+      const modalNuevoPedido = document.getElementById('modal-nuevo-pedido');
+      const modalClose = document.getElementById('modal-close');
+      const modalCancelar = document.getElementById('modal-cancelar');
+
+      function abrirModal() {
+        if (modalNuevoPedido) {
+          modalNuevoPedido.classList.add('active');
+        }
+      }
+
+      function cerrarModal() {
+        if (modalNuevoPedido) {
+          modalNuevoPedido.classList.remove('active');
+        }
+      }
+
+      if (btnNuevoPedido) {
+        btnNuevoPedido.addEventListener('click', abrirModal);
+      }
+
+      if (modalClose) {
+        modalClose.addEventListener('click', cerrarModal);
+      }
+
+      if (modalCancelar) {
+        modalCancelar.addEventListener('click', cerrarModal);
+      }
+
+      // Cerrar modal al hacer click fuera
+      if (modalNuevoPedido) {
+        modalNuevoPedido.addEventListener('click', function(e) {
+          if (e.target === this) {
+            cerrarModal();
+          }
+        });
+      }
+
+      // ==========================================
+      // MARCAR ALERTA COMO REVISADA
+      // ==========================================
+      const btnsRevisada = document.querySelectorAll('.btn-revisada');
+      btnsRevisada.forEach(btn => {
+        btn.addEventListener('click', function() {
+          const alertItem = this.closest('.alerts-list__item');
+          if (alertItem) {
+            alertItem.classList.add('alerts-list__item--revisada');
+          }
+        });
+      });
+
+      // ==========================================
+      // FECHA DINÁMICA - PLAN DE PRODUCCIÓN
+      // ==========================================
+      const produccionFecha = document.getElementById('produccion-fecha');
+      if (produccionFecha) {
+        const hoy = new Date();
+        const opciones = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        produccionFecha.textContent = hoy.toLocaleDateString('es-ES', opciones);
+      }
+
+      // Botones de Generar y Aprobar plan (visuales)
+      const btnGenerarPlan = document.getElementById('btn-generar-plan');
+      const btnAprobarPlan = document.getElementById('btn-aprobar-plan');
+      const produccionEstado = document.getElementById('produccion-estado');
+
+      if (btnGenerarPlan) {
+        btnGenerarPlan.addEventListener('click', function() {
+          console.log('Generando plan de producción...');
+        });
+      }
+
+      if (btnAprobarPlan) {
+        btnAprobarPlan.addEventListener('click', function() {
+          if (produccionEstado) {
+            produccionEstado.textContent = 'APROBADO';
+            produccionEstado.classList.remove('badge--warning');
+            produccionEstado.classList.add('badge--ok');
+          }
+        });
+      }
+
+      // ==========================================
+      // CHAT - SELECCIONAR CANAL
+      // ==========================================
+      const chatChannels = document.querySelectorAll('.chat-channel');
+      chatChannels.forEach(channel => {
+        channel.addEventListener('click', function() {
+          chatChannels.forEach(c => c.classList.remove('active'));
+          this.classList.add('active');
+        });
+      });
+
+      // ==========================================
+      // LOGÍSTICA - PANEL LATERAL CONFIRMAR RECEPCIÓN
+      // ==========================================
+      const slidePanel = document.getElementById('slide-panel');
+      const slidePanelOverlay = document.getElementById('slide-panel-overlay');
+      const slidePanelClose = document.getElementById('slide-panel-close');
+      const slidePanelCancelar = document.getElementById('slide-panel-cancelar');
+      const btnsConfirmarRecepcion = document.querySelectorAll('.btn-confirmar-recepcion');
+      const recepcionEnvioId = document.getElementById('recepcion-envio-id');
+
+      function abrirPanel(envioId) {
+        if (recepcionEnvioId) {
+          recepcionEnvioId.textContent = envioId;
+        }
+        if (slidePanel) {
+          slidePanel.classList.add('active');
+        }
+        if (slidePanelOverlay) {
+          slidePanelOverlay.classList.add('active');
+        }
+      }
+
+      function cerrarPanel() {
+        if (slidePanel) {
+          slidePanel.classList.remove('active');
+        }
+        if (slidePanelOverlay) {
+          slidePanelOverlay.classList.remove('active');
+        }
+      }
+
+      btnsConfirmarRecepcion.forEach(btn => {
+        btn.addEventListener('click', function() {
+          const row = this.closest('tr');
+          const envioId = row ? row.cells[0]?.textContent : '#ENV-XXX';
+          abrirPanel(envioId);
+        });
+      });
+
+      if (slidePanelClose) {
+        slidePanelClose.addEventListener('click', cerrarPanel);
+      }
+
+      if (slidePanelCancelar) {
+        slidePanelCancelar.addEventListener('click', cerrarPanel);
+      }
+
+      if (slidePanelOverlay) {
+        slidePanelOverlay.addEventListener('click', function(e) {
+          if (e.target === this) {
+            cerrarPanel();
+          }
+        });
+      }
+
+      // ==========================================
+      // REPORTES - TABS
+      // ==========================================
+      const reportesTabs = document.querySelectorAll('.reportes-tab');
+      const reportesContents = document.querySelectorAll('.reportes-tab-content');
+
+      reportesTabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+          const tabId = this.dataset.tab;
+
+          // Desactivar todos los tabs
+          reportesTabs.forEach(t => t.classList.remove('active'));
+          // Activar el tab actual
+          this.classList.add('active');
+
+          // Ocultar todos los contenidos
+          reportesContents.forEach(c => c.classList.remove('active'));
+          // Mostrar el contenido correspondiente
+          const activeContent = document.querySelector(`[data-content="${tabId}"]`);
+          if (activeContent) {
+            activeContent.classList.add('active');
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
